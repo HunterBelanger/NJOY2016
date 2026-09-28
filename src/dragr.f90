@@ -307,7 +307,7 @@ contains
    endif
    !**skip draglib feeding in trivial case
    if((nendf.eq.0).and.(npen.eq.0).and.(ngen.eq.0).and. &
-     &(nfp.eq.0).and.(ndcy.eq.0)) go to 30
+     &(nfp.eq.0).and.(ndcy.eq.0)) go to 40
    !
    !**read identification for the library
    if(nimpo.eq.0) then
@@ -324,14 +324,14 @@ contains
    endif
    !
    !**material loop
-   if(ngen.eq.0) go to 20
+   if(ngen.eq.0) go to 30
    do
      matno=0
      text8=' '
      read(nsysi,*) matno,text8,nbesp
      if(nbesp.gt.maxesp) call error('dragr','maxesp overflow',' ')
      if(matno.eq.0) then
-       go to 10
+       go to 20
      else if(text8.eq.' ') then
        ! automatic composition of the ascii material name.
        if(nendf.eq.0) call error('dragr','endf unit not provided',' ')
@@ -500,6 +500,7 @@ contains
      ! ***put autolib data in draglib file for this material
      if(npen.ne.0) then
        read(nsysi,*) eaut0,eaut1,deli
+       if((eaut0.eq.0.0d0).and.(eaut1.eq.0.0d0).and.(deli.eq.0.0d0)) go to 10
        igaut0=1
        igaut1=ng
        do ig=1,ng
@@ -522,16 +523,16 @@ contains
        call drauto(npen,matno,ng,ener,eaut0,eaut1,igaut0,igaut1,deli,irflag, &
        & urlimit,iprint)
      endif
-     call xsmsix(draglib,' ',2)
+     10 call xsmsix(draglib,' ',2)
    enddo
    !
    ! **finished
-   10 call closz(ngen)
+   20 call closz(ngen)
    call closz(npen)
    call closz(nendf)
    !
    ! **compute depletion-related data
-   20 if((nfp.ne.0).and.(ndcy.ne.0)) then
+   30 if((nfp.ne.0).and.(ndcy.ne.0)) then
      call xsmsix(draglib,'DEPL-CHAIN',1)
      call dradep(nfp,ndcy,idecay,iprint)
      call xsmsix(draglib,' ',2)
@@ -540,7 +541,7 @@ contains
    endif
    !
    ! **check the energy mesh consistency
-   30 if(lexist) then
+   40 if(lexist) then
      call xsmlen(draglib,'ENERGY',ilong,ityxsm)
      if(ilong.eq.0) then
        call xsmlib(draglib)
