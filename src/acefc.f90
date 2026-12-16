@@ -168,10 +168,14 @@ contains
    endif
    write(nsyso,'(/'' using endf-'',i1,'' format'')') iverf
 
-   !-- get library release 
-   call contio(nendf,0,0,b,nb,nw)
-   lrel = l1h
-   nver=n2h
+   !-- get library release
+   ! This is only needed due to a new primary gamma format in ENDF/B-8.1,
+   ! but this contio call fails on old ENDF-IV formated files.
+   if (iverf.eq.6) then
+     call contio(nendf,0,0,b,nb,nw)
+     lrel = l1h
+     nver=n2h
+   endif
 
    !--assign scratch files
    mscr=10
